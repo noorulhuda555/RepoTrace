@@ -1,0 +1,230 @@
+[
+  {
+    "id": "lang.java",
+    "name": "Java",
+    "kind": "language",
+    "description": "Java language, JVM, JDK APIs, Spring, Maven, Gradle, JAR, classpath"
+  },
+  {
+    "id": "lang.python",
+    "name": "Python",
+    "kind": "language",
+    "description": "Python language, pip, Django, Flask, FastAPI, asyncio, CPython, PyPI"
+  },
+  {
+    "id": "lang.go",
+    "name": "Go",
+    "kind": "language",
+    "description": "Go language, goroutines, channels, go modules, gofmt, net/http"
+  },
+  {
+    "id": "lang.cpp",
+    "name": "C++",
+    "kind": "language",
+    "description": "C++ language, STL, templates, cmake, memory management, compilers"
+  },
+  {
+    "id": "lang.c",
+    "name": "C",
+    "kind": "language",
+    "description": "C language, pointers, malloc, headers, libc, embedded C"
+  },
+  {
+    "id": "lang.javascript",
+    "name": "JavaScript",
+    "kind": "language",
+    "description": "JavaScript, Node.js, npm, browser DOM, TypeScript-adjacent JS runtime"
+  },
+  {
+    "id": "lang.typescript",
+    "name": "TypeScript",
+    "kind": "language",
+    "description": "TypeScript types, interfaces, tsconfig, typed frontend or Node code"
+  },
+  {
+    "id": "lang.csharp",
+    "name": "C#",
+    "kind": "language",
+    "description": "C# and .NET, ASP.NET, NuGet, CLR"
+  },
+  {
+    "id": "lang.rust",
+    "name": "Rust",
+    "kind": "language",
+    "description": "Rust language, borrow checker, cargo, crates, ownership"
+  },
+  {
+    "id": "lang.kotlin",
+    "name": "Kotlin",
+    "kind": "language",
+    "description": "Kotlin, coroutines, Android Kotlin, JVM Kotlin"
+  },
+  {
+    "id": "lang.swift",
+    "name": "Swift",
+    "kind": "language",
+    "description": "Swift, iOS, SwiftUI, Xcode"
+  },
+  {
+    "id": "lang.ruby",
+    "name": "Ruby",
+    "kind": "language",
+    "description": "Ruby, Rails, gems, bundler"
+  },
+  {
+    "id": "lang.php",
+    "name": "PHP",
+    "kind": "language",
+    "description": "PHP, Laravel, Composer, WordPress backend"
+  },
+  {
+    "id": "skill.authentication",
+    "name": "Authentication & Identity",
+    "kind": "skill",
+    "description": "Login, OAuth, JWT, sessions, SSO, credentials, identity providers"
+  },
+  {
+    "id": "skill.authorization",
+    "name": "Authorization & Access Control",
+    "kind": "skill",
+    "description": "Permissions, RBAC, ACL, policies, access denied, roles"
+  },
+  {
+    "id": "skill.concurrency",
+    "name": "Concurrency & Parallelism",
+    "kind": "skill",
+    "description": "Threads, async, race conditions, locks, deadlocks, parallel workers"
+  },
+  {
+    "id": "skill.networking",
+    "name": "Networking & HTTP",
+    "kind": "skill",
+    "description": "HTTP clients/servers, sockets, TLS, proxies, REST calls, timeouts"
+  },
+  {
+    "id": "skill.databases",
+    "name": "Databases & Persistence",
+    "kind": "skill",
+    "description": "SQL, NoSQL, ORM, migrations, transactions, queries, connection pools"
+  },
+  {
+    "id": "skill.caching",
+    "name": "Caching",
+    "kind": "skill",
+    "description": "Cache invalidation, Redis, memcached, in-memory caches, TTL"
+  },
+  {
+    "id": "skill.api_design",
+    "name": "API Design",
+    "kind": "skill",
+    "description": "REST/GraphQL endpoints, request/response contracts, versioning, OpenAPI"
+  },
+  {
+    "id": "skill.frontend",
+    "name": "Frontend & UI",
+    "kind": "skill",
+    "description": "UI components, browser rendering, CSS, SPA frameworks, accessibility"
+  },
+  {
+    "id": "skill.backend",
+    "name": "Backend Services",
+    "kind": "skill",
+    "description": "Server-side services, controllers, business logic, middleware"
+  },
+  {
+    "id": "skill.devops",
+    "name": "DevOps & CI/CD",
+    "kind": "skill",
+    "description": "Pipelines, Docker, Kubernetes, deployment, build systems, infrastructure"
+  },
+  {
+    "id": "skill.testing",
+    "name": "Testing & QA",
+    "kind": "skill",
+    "description": "Unit tests, integration tests, mocks, flaky tests, test frameworks"
+  },
+  {
+    "id": "skill.performance",
+    "name": "Performance & Profiling",
+    "kind": "skill",
+    "description": "Latency, throughput, profiling, memory usage, optimization, bottlenecks"
+  },
+  {
+    "id": "skill.memory",
+    "name": "Memory Management",
+    "kind": "skill",
+    "description": "Leaks, allocations, garbage collection, heap, stack, buffer management"
+  },
+  {
+    "id": "skill.security",
+    "name": "Security",
+    "kind": "skill",
+    "description": "Vulnerabilities, injection, XSS, CSRF, secrets, crypto, sanitization"
+  },
+  {
+    "id": "skill.serialization",
+    "name": "Serialization & Data Formats",
+    "kind": "skill",
+    "description": "JSON, XML, protobuf, marshalling, encoding/decoding, schema"
+  },
+  {
+    "id": "skill.filesystem",
+    "name": "Filesystem & I/O",
+    "kind": "skill",
+    "description": "Files, paths, streams, reading/writing disk, permissions"
+  },
+  {
+    "id": "skill.logging",
+    "name": "Logging & Observability",
+    "kind": "skill",
+    "description": "Logs, metrics, tracing, monitoring, debugging instrumentation"
+  },
+  {
+    "id": "skill.error_handling",
+    "name": "Error Handling",
+    "kind": "skill",
+    "description": "Exceptions, panics, error propagation, retries, fault tolerance"
+  },
+  {
+    "id": "skill.build_tooling",
+    "name": "Build Tooling & Packaging",
+    "kind": "skill",
+    "description": "Compilers, package managers, dependency resolution, artifacts"
+  },
+  {
+    "id": "skill.distributed",
+    "name": "Distributed Systems",
+    "kind": "skill",
+    "description": "Microservices, message queues, consensus, eventual consistency, RPC"
+  },
+  {
+    "id": "skill.data_processing",
+    "name": "Data Processing & ETL",
+    "kind": "skill",
+    "description": "Batch jobs, streams, pipelines, parsing datasets, transformations"
+  },
+  {
+    "id": "skill.ml",
+    "name": "Machine Learning",
+    "kind": "skill",
+    "description": "Models, training, inference, embeddings, ML frameworks"
+  },
+  {
+    "id": "skill.mobile",
+    "name": "Mobile Development",
+    "kind": "skill",
+    "description": "Android, iOS, mobile UI, device APIs"
+  },
+  {
+    "id": "skill.documentation",
+    "name": "Documentation",
+    "kind": "skill",
+    "description": "Docs, README, API references, guides, comments"
+  },
+  {
+    "id": "skill.refactoring",
+    "name": "Refactoring & Code Quality",
+    "kind": "skill",
+    "description": "Cleanup, design patterns, technical debt, code structure"
+  }
+]
