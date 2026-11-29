@@ -1,0 +1,23 @@
+# Historical Knowledge / RAG
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r Historical_Knowledge\requirements.txt
+
+# Set a GitHub token (raises rate limits; required for private repos)
+$env:GITHUB_TOKEN = "ghp_..."
+
+# 1. Index closed issues + merged PRs for a repo
+python -m Historical_Knowledge index --repo microsoft/TypeScript --max-items 200
+
+# 2. Query similar historical resolutions
+python -m Historical_Knowledge query --repo microsoft/TypeScript --title "null reference in parser" --body "crash when parsing optional chaining" --top-k 5
+
+# 3. Show a specific PR with diff excerpt
+python -m Historical_Knowledge show --repo microsoft/TypeScript --id PR:345
+
+# Optional: include top-1 diff on query
+python -m Historical_Knowledge query --repo microsoft/TypeScript --title "memory leak in checker" --with-diff --top-k 3
+
+# Optional: exclude the current issue from results
+python -m Historical_Knowledge query --repo owner/name --title "..." --issue-number 104
