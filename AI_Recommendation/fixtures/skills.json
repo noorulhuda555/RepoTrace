@@ -1,0 +1,13 @@
+{
+  "summary": "This issue (Java) appears to involve: Authentication & Identity, Concurrency & Parallelism.",
+  "languages": [
+    {"id": "lang.java", "name": "Java", "kind": "language", "score": 0.91}
+  ],
+  "skills": [
+    {"id": "skill.authentication", "name": "Authentication & Identity", "kind": "skill", "score": 0.95},
+    {"id": "skill.concurrency", "name": "Concurrency & Parallelism", "kind": "skill", "score": 0.72},
+    {"id": "skill.caching", "name": "Caching", "kind": "skill", "score": 0.68}
+  ],
+  "primary_language": "Java",
+  "primary_skill": "Authentication & Identity"
+}

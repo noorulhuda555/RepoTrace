@@ -1,0 +1,20 @@
+{
+  "results": [
+    {
+      "path": "src/main/java/token/TokenManager.java",
+      "start_line": 45,
+      "name": "refreshLoop",
+      "score": 0.92,
+      "role": "service",
+      "kind": "method"
+    },
+    {
+      "path": "src/main/java/web/AuthController.java",
+      "start_line": 22,
+      "name": "login",
+      "score": 0.64,
+      "role": "controller",
+      "kind": "method"
+    }
+  ]
+}

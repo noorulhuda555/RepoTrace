@@ -1,0 +1,44 @@
+{
+  "title": "Login crash on timeout",
+  "body": "TokenExpiredException escapes the refresh loop",
+  "skills": {
+    "skills": [
+      {"name": "Authentication & Identity", "score": 0.95},
+      {"name": "Concurrency & Parallelism", "score": 0.72}
+    ],
+    "languages": [{"name": "Java"}],
+    "primary_language": "Java",
+    "primary_skill": "Authentication & Identity"
+  },
+  "code": {
+    "results": [
+      {
+        "path": "src/main/java/token/TokenManager.java",
+        "start_line": 45,
+        "name": "refreshLoop",
+        "score": 0.92,
+        "role": "service"
+      }
+    ]
+  },
+  "history": {
+    "results": [
+      {
+        "id": "PR:345",
+        "title": "Fix session timeout handling",
+        "similarity": 94,
+        "author": "alice",
+        "summary": "Caught TokenExpiredException inside the scheduled refresh task."
+      }
+    ]
+  },
+  "routing": {
+    "developers": [
+      {
+        "login": "alice",
+        "match": 91,
+        "expertise": "Expert in Auth"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "repo": "acme/auth-service",
+  "query_title": "Login crash on timeout",
+  "query_body": "TokenExpiredException escapes the refresh loop",
+  "results": [
+    {
+      "id": "PR:345",
+      "kind": "pr",
+      "title": "Fix session timeout handling",
+      "similarity": 94,
+      "author": "alice",
+      "merged": "7 months ago",
+      "summary": "Caught TokenExpiredException inside the scheduled refresh task and re-issued credentials with backoff."
+    },
+    {
+      "id": "PR:298",
+      "kind": "pr",
+      "title": "Guard scheduler against unchecked exceptions",
+      "similarity": 81,
+      "author": "marcus",
+      "merged": "1 year ago",
+      "summary": "Wrapped scheduled tasks so one failure could not cancel the fixed-rate schedule."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "repo": "acme/auth-service",
+  "query_title": "Login crash on timeout",
+  "query_body": "TokenExpiredException escapes the refresh loop",
+  "issue_key": "issue:104",
+  "developers": [
+    {
+      "login": "alice",
+      "match": 91,
+      "expertise": "Expert in Auth; 148 commits",
+      "commits": 148,
+      "prs_merged": 32,
+      "ucb": 0.82,
+      "score": 0.71
+    },
+    {
+      "login": "marcus",
+      "match": 76,
+      "expertise": "Concurrency / Threads",
+      "commits": 92,
+      "prs_merged": 18,
+      "ucb": 0.61,
+      "score": 0.55
+    }
+  ]
+}
