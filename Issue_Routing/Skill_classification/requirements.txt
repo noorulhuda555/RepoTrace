@@ -1,9 +1,0 @@
-joblib
-numpy
-pandas
-scipy
-scikit-learn==1.7.2
-emoji
-matplotlib
-plotly
-nbformat>=4.2.0
