@@ -1,0 +1,5 @@
+# Orchestrator coordinates other packages; install their requirements too:
+#   Historical_Knowledge/requirements.txt
+#   Issue_Routing/requirements.txt
+#   Skill_classification/requirements.txt
+#   CodeIntelligence/requirements.txt
