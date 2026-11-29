@@ -1,0 +1,4 @@
+torch>=2.1
+sentence-transformers>=3.0
+numpy
+requests>=2.28

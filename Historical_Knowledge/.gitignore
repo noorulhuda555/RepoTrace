@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.repotrace_rag/
+*.egg-info/
+.pytest_cache/
