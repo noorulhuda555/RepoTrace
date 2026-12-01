@@ -1,0 +1,129 @@
+{
+  "name": "repotrace",
+  "displayName": "RepoTrace",
+  "description": "RepoTrace investigates GitHub issues, predicts skills, opens matching code, recommends collaborators, and tracks assignment decisions from a real VS Code sidebar.",
+  "version": "0.4.1",
+  "publisher": "repotrace",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning",
+    "SCM Providers"
+  ],
+  "keywords": [
+    "github",
+    "issues",
+    "triage",
+    "code intelligence",
+    "assignee",
+    "skills",
+    "RAG"
+  ],
+  "activationEvents": [
+    "onCommand:repotrace.openPanel",
+    "onCommand:repotrace.connectRepo",
+    "onCommand:repotrace.refreshData",
+    "onCommand:repotrace.signInGithub",
+    "onView:repotrace.panel"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "repotrace.openPanel",
+        "title": "RepoTrace: Open Sidebar",
+        "icon": "$(search)"
+      },
+      {
+        "command": "repotrace.connectRepo",
+        "title": "RepoTrace: Connect Repo"
+      },
+      {
+        "command": "repotrace.refreshData",
+        "title": "RepoTrace: Refresh Data"
+      },
+      {
+        "command": "repotrace.signInGithub",
+        "title": "RepoTrace: Sign in with GitHub"
+      },
+      {
+        "command": "repotrace.setGithubToken",
+        "title": "RepoTrace: Set GitHub Token (advanced)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "repotrace",
+          "title": "RepoTrace",
+          "icon": "media/icon.png"
+        }
+      ]
+    },
+    "views": {
+      "repotrace": [
+        {
+          "type": "webview",
+          "id": "repotrace.panel",
+          "name": "RepoTrace",
+          "icon": "media/icon.png"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "RepoTrace",
+      "properties": {
+        "repotrace.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Python interpreter with RepoTrace deps installed (e.g. <RepoTrace>/.venv/Scripts/python.exe)."
+        },
+        "repotrace.repoRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the RepoTrace monorepo root (folder that contains AI_Orchestrator/). Required when the extension is installed from a .vsix."
+        },
+        "repotrace.githubRepo": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub owner/name for history + routing (e.g. urvesh254/BST-Visualization). Auto-detected from git remote origin when empty."
+        },
+        "repotrace.githubToken": {
+          "type": "string",
+          "default": "",
+          "description": "Optional fallback GitHub token. Prefer Sign in with GitHub in the side panel."
+        },
+        "repotrace.autoIndexHistory": {
+          "type": "boolean",
+          "default": false,
+          "description": "If no RAG cache exists, run Historical_Knowledge index automatically."
+        },
+        "repotrace.autoTrainRouting": {
+          "type": "boolean",
+          "default": false,
+          "description": "If no routing store exists, run Issue_Routing train automatically."
+        },
+        "repotrace.embedModel": {
+          "type": "string",
+          "default": "sentence-transformers/all-MiniLM-L6-v2",
+          "description": "Sentence-transformers model used by the orchestrator for skills/history/routing."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "typescript": "^5.3.3"
+  }
+}
