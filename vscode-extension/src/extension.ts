@@ -11,7 +11,8 @@ import {
   type ProductViewState,
 } from './services/productState'
 import { SlackService } from './services/slackService'
-import type { HistoryDetail, TriageResult } from './types'
+import { scoutWorkspaceCode } from './services/localCodeScout'
+import type { CodeHit, HistoryDetail, TriageResult } from './types'
 import { WorkspaceService } from './services/workspaceService'
 
 const KEY_ASSIGNED = 'repotrace.assignedByIssue'
@@ -322,7 +323,7 @@ export function activate(context: vscode.ExtensionContext): void {
           )
         },
       )
-      const filtered = filterResultToWorkspace(result, folder)
+      const filtered = filterResultToWorkspace(result, folder, issue.title, issue.body || '')
       sessionResults.set(issue.number, filtered)
       productState = mergeLiveData(productState, {
         repo,
@@ -652,17 +653,84 @@ function resetModuleOutputs(
   }
 }
 
-function filterResultToWorkspace(result: TriageResult, folder: string): TriageResult {
+function filterResultToWorkspace(
+  result: TriageResult,
+  folder: string,
+  title: string,
+  body: string,
+): TriageResult {
   const hits = result.code?.results || []
-  if (!hits.length) {
-    return result
+  let filtered = hits.filter((hit) => Boolean(resolveWorkspaceFile(folder, hit.path || '')))
+
+  // Cloud/old backends may return RepoTrace-server paths. Fall back to local workspace scout.
+  if (!filtered.length) {
+    filtered = scoutWorkspaceCode(folder, title, body)
   }
-  const filtered = hits.filter((hit) => Boolean(resolveWorkspaceFile(folder, hit.path || '')))
-  return {
+
+  const next: TriageResult = {
     ...result,
+    workspace: folder,
     code: {
       ...result.code,
       results: filtered,
+    },
+  }
+  return sanitizeRecommendation(next, filtered)
+}
+
+function sanitizeRecommendation(result: TriageResult, codeHits: CodeHit[]): TriageResult {
+  const rec = result.recommendation
+  if (!rec) {
+    return result
+  }
+  const blob = `${rec.recommendation || ''}\n${rec.explanation || ''}`
+  const foreign =
+    /AI_Orchestrator|AI_issue_understanding|AI_Recommendation|CodeIntelligence|Skill_classification|Historical_Knowledge|Issue_Routing|reranker\.py|github_client\.py/i.test(
+      blob,
+    )
+  if (!foreign && codeHits.length) {
+    return result
+  }
+
+  const top = codeHits[0]
+  if (!top) {
+    return {
+      ...result,
+      recommendation: {
+        ...rec,
+        recommendation:
+          'No matching source file was found in the connected workspace. Confirm Connect Repo matches the open folder, then re-run Analyze.',
+        explanation:
+          'Code Intelligence only searches files inside your open workspace. Foreign/server paths were ignored.',
+        action_items: [
+          'Verify the open folder is the connected GitHub repository.',
+          'Re-run Analyze & Refine.',
+        ],
+      },
+    }
+  }
+
+  return {
+    ...result,
+    recommendation: {
+      ...rec,
+      recommendation: `Investigate ${top.path}:${top.start_line || 1} in the connected repository.`,
+      explanation: `Code Intelligence localized this issue to ${top.path} using files from your open workspace only.`,
+      action_items: [
+        `Open ${top.path} and inspect the reported lines.`,
+        'Verify the issue description against that file (headers, libraries, symbols).',
+      ],
+      highlights: {
+        ...(rec.highlights || {}),
+        files: [
+          {
+            path: top.path,
+            line: top.start_line || 1,
+            score: top.score || 0,
+            name: top.path.split('/').pop(),
+          },
+        ],
+      },
     },
   }
 }
