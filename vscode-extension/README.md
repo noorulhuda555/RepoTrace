@@ -28,7 +28,7 @@ Cloud API docs: [`../services/analyze_api/README.md`](../services/analyze_api/RE
 ## Optional settings
 
 ```json
-"repotrace.apiUrl": "https://your-analyze-host",
+"repotrace.apiUrl": "https://repotrace-production.up.railway.app",
 "repotrace.preferCloud": true,
 "repotrace.slackWebhookUrl": "https://hooks.slack.com/services/XXX/YYY/ZZZ",
 "repotrace.slackNotifyOnAnalyze": true,
@@ -50,7 +50,7 @@ RepoTrace also reads `GITHUB_TOKEN` and `SLACK_WEBHOOK_URL` from `RepoTrace/.env
 cd vscode-extension
 npm install
 npm run package
-code --install-extension .\repotrace-0.5.0.vsix --force
+code --install-extension .\repotrace-0.5.2.vsix --force
 ```
 
 `npm run package` bundles Python analysis modules into `python/` for one-click local setup.

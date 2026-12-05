@@ -1,3 +1,4 @@
+import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
 import { OrchestratorClient } from './api/client'
@@ -282,6 +283,12 @@ export function activate(context: vscode.ExtensionContext): void {
     }
 
     const repo = await workspaceService.detectGithubRepo()
+    if (!repo) {
+      provider.postError(
+        'Connect a GitHub repo first (Connect Repo) so Code Intelligence analyzes that repository, not RepoTrace itself.',
+      )
+      return
+    }
     const token = await githubAuth.getAccessToken()
     const issue = productState.activeIssue
     await openRepoTracePanel()
@@ -315,11 +322,12 @@ export function activate(context: vscode.ExtensionContext): void {
           )
         },
       )
-      sessionResults.set(issue.number, result)
+      const filtered = filterResultToWorkspace(result, folder)
+      sessionResults.set(issue.number, filtered)
       productState = mergeLiveData(productState, {
         repo,
         activeIssue: issue,
-        result,
+        result: filtered,
         assignedLogin: getAssignedByIssue(context, issue.number),
         activity: addActivity(
           context.workspaceState.get(KEY_ACTIVITY, productState.activity),
@@ -330,7 +338,10 @@ export function activate(context: vscode.ExtensionContext): void {
       await context.workspaceState.update(KEY_ACTIVITY, productState.activity)
       provider.setState({ product: productState })
       output.appendLine(`[RepoTrace] Analysis complete for #${issue.number}`)
-      provider.postStatus(`Analysis complete for #${issue.number}.`)
+      const codeCount = filtered.code?.results?.length || 0
+      provider.postStatus(
+        `Analysis complete for #${issue.number}. ${codeCount} code hit${codeCount === 1 ? '' : 's'} in this workspace.`,
+      )
       if (slack.notifyOnAnalyze()) {
         const topDev = result.routing?.developers?.[0]?.login
         const topSkill = result.skills?.skills?.[0]?.name
@@ -364,7 +375,13 @@ export function activate(context: vscode.ExtensionContext): void {
       provider.postError('Open the target repository as the workspace first.')
       return
     }
-    const filePath = path.join(folder, hit.path)
+    const filePath = resolveWorkspaceFile(folder, hit.path)
+    if (!filePath) {
+      provider.postError(
+        `File not found in the connected workspace: ${hit.path}. Re-run Analyze after connecting the correct repo.`,
+      )
+      return
+    }
     try {
       const doc = await vscode.workspace.openTextDocument(filePath)
       const editor = await vscode.window.showTextDocument(doc, {
@@ -391,13 +408,14 @@ export function activate(context: vscode.ExtensionContext): void {
           },
         },
       ])
+      const relative = path.relative(folder, filePath).replace(/\\/g, '/')
       logActivity(
         'open',
-        `Opened ${hit.path}:${hit.start_line || 1}-${hit.end_line || hit.start_line || 1}`,
+        `Opened ${relative}:${hit.start_line || 1}-${hit.end_line || hit.start_line || 1}`,
       )
-      provider.postStatus(`Opened ${hit.path}`)
+      provider.postStatus(`Opened ${relative}`)
     } catch {
-      provider.postError(`File not found in workspace: ${hit.path}`)
+      provider.postError(`Could not open file in workspace: ${hit.path}`)
     }
   }
 
@@ -632,6 +650,70 @@ function resetModuleOutputs(
       expertise: '',
     })),
   }
+}
+
+function filterResultToWorkspace(result: TriageResult, folder: string): TriageResult {
+  const hits = result.code?.results || []
+  if (!hits.length) {
+    return result
+  }
+  const filtered = hits.filter((hit) => Boolean(resolveWorkspaceFile(folder, hit.path || '')))
+  return {
+    ...result,
+    code: {
+      ...result.code,
+      results: filtered,
+    },
+  }
+}
+
+function resolveWorkspaceFile(folder: string, relativePath: string): string | undefined {
+  const cleaned = relativePath.replace(/^[/\\]+/, '').replace(/\\/g, '/')
+  if (!cleaned) {
+    return undefined
+  }
+  const direct = path.join(folder, cleaned)
+  if (fs.existsSync(direct)) {
+    return direct
+  }
+  const base = path.basename(cleaned)
+  const matches = walkFindByBasename(folder, base, 8000)
+  return matches[0]
+}
+
+function walkFindByBasename(
+  root: string,
+  basename: string,
+  budget: number,
+): string[] {
+  const found: string[] = []
+  const stack = [root]
+  let seen = 0
+  while (stack.length && seen < budget && found.length < 5) {
+    const current = stack.pop()!
+    let entries: fs.Dirent[]
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true })
+    } catch {
+      continue
+    }
+    for (const entry of entries) {
+      if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '.venv') {
+        continue
+      }
+      const full = path.join(current, entry.name)
+      seen += 1
+      if (entry.isDirectory()) {
+        stack.push(full)
+      } else if (entry.name === basename) {
+        found.push(full)
+      }
+      if (seen >= budget) {
+        break
+      }
+    }
+  }
+  return found
 }
 
 export function deactivate(): void {

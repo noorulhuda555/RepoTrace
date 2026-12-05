@@ -25,8 +25,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Show version being published
+        run: |
+          node -p "require('./package.json').version"
+          test "$(node -p "require('./package.json').version")" != "0.4.1"
+
+      - name: Bundle Python modules
+        run: npm run bundle-python
+
       - name: Compile
         run: npm run compile
 
+      - name: Package VSIX
+        run: npx @vscode/vsce@4 package
+
       - name: Publish to VS Code Marketplace
-        run: npx @vscode/vsce@4 publish --oidc
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "Publishing repotrace-$VERSION.vsix"
+          ls -lh "repotrace-$VERSION.vsix"
+          npx @vscode/vsce@4 publish --oidc --packagePath "repotrace-$VERSION.vsix"

@@ -2,7 +2,7 @@
   "name": "repotrace",
   "displayName": "RepoTrace",
   "description": "RepoTrace investigates GitHub issues, predicts skills, opens matching code, recommends collaborators, and tracks assignment decisions from a real VS Code sidebar.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "publisher": "Repotrace",
   "icon": "media/icon.png",
   "repository": {
