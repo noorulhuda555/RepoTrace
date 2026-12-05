@@ -2,7 +2,7 @@
   "name": "repotrace",
   "displayName": "RepoTrace",
   "description": "RepoTrace investigates GitHub issues, predicts skills, opens matching code, recommends collaborators, and tracks assignment decisions from a real VS Code sidebar.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "publisher": "Repotrace",
   "icon": "media/icon.png",
   "repository": {
@@ -114,6 +114,16 @@
           "type": "string",
           "default": "sentence-transformers/all-MiniLM-L6-v2",
           "description": "Sentence-transformers model used by the orchestrator for skills/history/routing."
+        },
+        "repotrace.slackWebhookUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Slack Incoming Webhook URL for RepoTrace notifications. You can also set SLACK_WEBHOOK_URL in RepoTrace/.env."
+        },
+        "repotrace.slackNotifyOnAnalyze": {
+          "type": "boolean",
+          "default": false,
+          "description": "If enabled, post a Slack message after Analyze & Refine completes."
         }
       }
     }

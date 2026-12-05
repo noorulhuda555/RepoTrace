@@ -9,6 +9,7 @@ import {
   mergeLiveData,
   type ProductViewState,
 } from './services/productState'
+import { SlackService } from './services/slackService'
 import type { HistoryDetail, TriageResult } from './types'
 import { WorkspaceService } from './services/workspaceService'
 
@@ -21,6 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const githubAuth = new GithubAuthService(context.secrets, () =>
     workspaceService.getRepoTraceRoot(),
   )
+  const slack = new SlackService(() => workspaceService.getRepoTraceRoot())
   const client = new OrchestratorClient(workspaceService, context.secrets)
   const provider = new RepoTraceViewProvider(context.extensionUri)
   const output = vscode.window.createOutputChannel('RepoTrace')
@@ -288,6 +290,20 @@ export function activate(context: vscode.ExtensionContext): void {
       provider.setState({ product: productState })
       output.appendLine(`[RepoTrace] Analysis complete for #${issue.number}`)
       provider.postStatus(`Analysis complete for #${issue.number}.`)
+      if (slack.notifyOnAnalyze()) {
+        const topDev = result.routing?.developers?.[0]?.login
+        const topSkill = result.skills?.skills?.[0]?.name
+        await notifySlack(
+          [
+            `RepoTrace analyzed #${issue.number} in ${repo || 'workspace'}`,
+            `*${issue.title}*`,
+            topSkill ? `Top skill: ${topSkill}` : undefined,
+            topDev ? `Top recommended: @${topDev}` : undefined,
+          ]
+            .filter(Boolean)
+            .join('\n'),
+        )
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       provider.postError(message)
@@ -391,6 +407,9 @@ export function activate(context: vscode.ExtensionContext): void {
     output.appendLine(`[RepoTrace] ${message}`)
     terminal.sendText(`echo [RepoTrace] ${message}`, true)
     provider.postStatus(message)
+    await notifySlack(
+      `RepoTrace assigned @${login} to #${issue.number} in ${repo}\n*${issue.title}*`,
+    )
   }
 
   async function unassignCollaborator(login: string): Promise<void> {
@@ -433,6 +452,9 @@ export function activate(context: vscode.ExtensionContext): void {
     output.appendLine(`[RepoTrace] ${message}`)
     terminal.sendText(`echo [RepoTrace] ${message}`, true)
     provider.postStatus(message)
+    await notifySlack(
+      `RepoTrace unassigned @${login} from #${issue.number} in ${repo}\n*${issue.title}*`,
+    )
   }
 
   async function openHistoryDetail(id: string): Promise<void> {
@@ -498,6 +520,18 @@ export function activate(context: vscode.ExtensionContext): void {
     productState = { ...productState, activity }
     provider.setState({ product: productState })
     output.appendLine(`[RepoTrace] ${message}`)
+  }
+
+  async function notifySlack(text: string): Promise<void> {
+    try {
+      const sent = await slack.notify(text)
+      if (sent) {
+        output.appendLine('[RepoTrace] Slack notification sent')
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      output.appendLine(`[RepoTrace] Slack notification failed: ${message}`)
+    }
   }
 }
 
