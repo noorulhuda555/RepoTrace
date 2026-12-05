@@ -2,7 +2,7 @@
   "name": "repotrace",
   "displayName": "RepoTrace",
   "description": "RepoTrace investigates GitHub issues, predicts skills, opens matching code, recommends collaborators, and tracks assignment decisions from a real VS Code sidebar.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "Repotrace",
   "icon": "media/icon.png",
   "repository": {
@@ -97,8 +97,8 @@
         },
         "repotrace.apiUrl": {
           "type": "string",
-          "default": "",
-          "description": "Cloud Analyze API base URL (e.g. https://your-host). When healthy, Analyze uses cloud first."
+          "default": "https://repotrace-production.up.railway.app",
+          "description": "Cloud Analyze API base URL. Defaults to the hosted RepoTrace Analyze service. When healthy, Analyze uses cloud first."
         },
         "repotrace.preferCloud": {
           "type": "boolean",
