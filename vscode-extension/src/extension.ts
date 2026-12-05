@@ -23,9 +23,14 @@ export function activate(context: vscode.ExtensionContext): void {
     workspaceService.getRepoTraceRoot(),
   )
   const slack = new SlackService(() => workspaceService.getRepoTraceRoot())
-  const client = new OrchestratorClient(workspaceService, context.secrets)
   const provider = new RepoTraceViewProvider(context.extensionUri)
   const output = vscode.window.createOutputChannel('RepoTrace')
+  const client = new OrchestratorClient(
+    workspaceService,
+    context.secrets,
+    context,
+    output,
+  )
   const terminal = vscode.window.createTerminal('RepoTrace')
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100)
   const matchDecoration = vscode.window.createTextEditorDecorationType({
@@ -82,6 +87,10 @@ export function activate(context: vscode.ExtensionContext): void {
       await connectRepo()
       return
     }
+    if (type === 'setupLocal') {
+      await setupLocalRuntime()
+      return
+    }
     if (type === 'selectIssue') {
       await selectIssue(Number(msg.number || 0))
       return
@@ -121,6 +130,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand('repotrace.connectRepo', async () => {
       await connectRepo()
+    }),
+    vscode.commands.registerCommand('repotrace.setupLocalAnalyze', async () => {
+      await setupLocalRuntime()
     }),
     vscode.commands.registerCommand('repotrace.setGithubToken', async () => {
       const token = await vscode.window.showInputBox({
@@ -195,17 +207,46 @@ export function activate(context: vscode.ExtensionContext): void {
       productState = resetModuleOutputs(productState, activeIssue)
     }
 
+    const analyzeBackend = await client.getStatus()
     provider.setState({
       user: user || undefined,
       repo,
       workspace,
       product: productState,
+      analyzeBackend,
     })
 
     provider.postStatus(
       notes[0] ||
-        `Loaded ${productState.issues.length} issue${productState.issues.length === 1 ? '' : 's'} and ${productState.collaborators.length} collaborator${productState.collaborators.length === 1 ? '' : 's'}.`,
+        `Loaded ${productState.issues.length} issue${productState.issues.length === 1 ? '' : 's'} and ${productState.collaborators.length} collaborator${productState.collaborators.length === 1 ? '' : 's'}. Analyze: ${analyzeBackend.label}.`,
     )
+  }
+
+  async function setupLocalRuntime(): Promise<void> {
+    try {
+      provider.postStatus('Setting up local Analyze runtime…')
+      await vscode.window.withProgress(
+        {
+          location: vscode.ProgressLocation.Notification,
+          title: 'RepoTrace local Analyze setup',
+          cancellable: false,
+        },
+        async (progress) => {
+          await client.setupLocal((message) => {
+            progress.report({ message })
+            provider.postStatus(message)
+            output.appendLine(`[RepoTrace] ${message}`)
+          })
+        },
+      )
+      provider.postStatus('Local Analyze runtime ready.')
+      await refreshPanelState()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      provider.postError(message)
+      output.appendLine(`[RepoTrace] Local setup failed: ${message}`)
+      vscode.window.showErrorMessage(`RepoTrace local setup failed: ${message}`)
+    }
   }
 
   async function selectIssue(issueNumber: number): Promise<void> {

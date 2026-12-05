@@ -38,29 +38,57 @@ export class WorkspaceService {
 
   /**
    * RepoTrace monorepo root (contains AI_Orchestrator/).
-   * Config override → walk up from extension → sibling of vscode-extension.
+   * Config override → open workspace → walk up from extension.
    */
   getRepoTraceRoot(): string {
     const configured = vscode.workspace
       .getConfiguration('repotrace')
       .get<string>('repoRoot')
       ?.trim()
-    if (configured && fs.existsSync(path.join(configured, 'AI_Orchestrator'))) {
+    if (configured && this.hasOrchestrator(configured)) {
       return configured
     }
 
-    // Packaged extension lives in vscode-extension/; monorepo is parent.
+    const workspaceCandidates: string[] = []
+    for (const folder of vscode.workspace.workspaceFolders || []) {
+      const root = folder.uri.fsPath
+      workspaceCandidates.push(root, path.resolve(root, '..'), path.resolve(root, '../..'))
+    }
+
     const candidates = [
+      ...workspaceCandidates,
       path.resolve(this.extensionPath, '..'),
       path.resolve(this.extensionPath, '../..'),
       path.resolve(this.extensionPath),
     ]
     for (const candidate of candidates) {
-      if (fs.existsSync(path.join(candidate, 'AI_Orchestrator'))) {
+      if (this.hasOrchestrator(candidate)) {
         return candidate
       }
     }
-    return path.resolve(this.extensionPath, '..')
+    return configured || path.resolve(this.extensionPath, '..')
+  }
+
+  hasOrchestrator(root = this.getRepoTraceRoot()): boolean {
+    return fs.existsSync(path.join(root, 'AI_Orchestrator', '__init__.py'))
+      || fs.existsSync(path.join(root, 'AI_Orchestrator', '__main__.py'))
+      || fs.existsSync(path.join(root, 'AI_Orchestrator', 'cli.py'))
+  }
+
+  getPreferredPythonPath(): string {
+    const configured = this.getPythonPath()
+    if (configured && configured !== 'python' && fs.existsSync(configured)) {
+      return configured
+    }
+    const venvPython = path.join(this.getRepoTraceRoot(), '.venv', 'Scripts', 'python.exe')
+    if (fs.existsSync(venvPython)) {
+      return venvPython
+    }
+    const venvPythonUnix = path.join(this.getRepoTraceRoot(), '.venv', 'bin', 'python')
+    if (fs.existsSync(venvPythonUnix)) {
+      return venvPythonUnix
+    }
+    return configured || 'python'
   }
 
   getGithubRepo(): string {

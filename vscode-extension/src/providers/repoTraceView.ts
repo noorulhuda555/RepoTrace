@@ -1,12 +1,14 @@
 import * as vscode from 'vscode'
 import type { GithubUser } from '../services/githubAuth'
-import type { ProductViewState, } from '../services/productState'
+import type { ProductViewState } from '../services/productState'
+import type { AnalyzeBackendStatus } from '../services/runtimeBootstrap'
 
 export type PanelState = {
   user?: GithubUser
   repo?: string
   workspace?: string
   product?: ProductViewState
+  analyzeBackend?: AnalyzeBackendStatus
 }
 
 export class RepoTraceViewProvider implements vscode.WebviewViewProvider {
@@ -119,6 +121,17 @@ export class RepoTraceViewProvider implements vscode.WebviewViewProvider {
     <p id="auth-help" class="muted">
       Uses RepoTrace/.env token when present. Connect GitHub if you hit rate limits.
     </p>
+  </section>
+
+  <section class="card" id="analyze-backend-card">
+    <div class="section-head">
+      <h2>Analyze Engine</h2>
+      <span class="pill" id="analyze-backend-label">checking…</span>
+    </div>
+    <p class="muted" id="analyze-backend-detail">Detecting cloud/local Analyze runtime…</p>
+    <div class="panel-actions">
+      <button class="btn ghost block" id="btn-setup-local">Set up local Analyze</button>
+    </div>
   </section>
 
   <section class="card">

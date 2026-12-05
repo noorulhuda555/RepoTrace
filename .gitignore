@@ -1,0 +1,30 @@
+# Python
+.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# RepoTrace local caches
+.repotrace_rag/
+.repotrace_routing/
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+
+# VS Code extension
+vscode-extension/node_modules/
+vscode-extension/out/
+vscode-extension/python/
+*.vsix
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.log

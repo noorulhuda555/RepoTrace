@@ -17,6 +17,9 @@
   const historyListEl = document.getElementById('history-list')
   const explanationCardEl = document.getElementById('explanation-card')
   const activityListEl = document.getElementById('activity-list')
+  const analyzeBackendLabel = document.getElementById('analyze-backend-label')
+  const analyzeBackendDetail = document.getElementById('analyze-backend-detail')
+  const btnSetupLocal = document.getElementById('btn-setup-local')
   let showAllActivity = false
 
   function setStatus(message, isError) {
@@ -223,6 +226,17 @@
     toggle.disabled = (activity || []).length <= 4
   }
 
+  function renderAnalyzeBackend(backend) {
+    const info = backend || {
+      label: 'Unknown',
+      detail: 'Analyze engine status unavailable.',
+      mode: 'setup_required',
+    }
+    analyzeBackendLabel.textContent = info.label || 'Unknown'
+    analyzeBackendDetail.textContent = info.detail || ''
+    btnSetupLocal.classList.toggle('hidden', info.mode === 'cloud' || info.mode === 'local')
+  }
+
   function renderState(state) {
     const user = state && state.user
     const product = (state && state.product) || {}
@@ -236,6 +250,7 @@
     }
     authRepo.textContent = (state && state.repo) || 'not detected'
     authWorkspace.textContent = (state && state.workspace) || '—'
+    renderAnalyzeBackend(state && state.analyzeBackend)
 
     renderActiveIssue(product.activeIssue, product.assignedLogin)
     renderIssues(product.issues || [], product.activeIssue)
@@ -255,6 +270,11 @@
   })
   document.getElementById('btn-connect-repo').addEventListener('click', () => {
     vscode.postMessage({ type: 'connectRepo' })
+  })
+  document.getElementById('btn-setup-local').addEventListener('click', () => {
+    setBusy(true)
+    setStatus('Setting up local Analyze runtime…')
+    vscode.postMessage({ type: 'setupLocal' })
   })
   document.getElementById('btn-refresh').addEventListener('click', () => {
     setStatus('Refreshing…')

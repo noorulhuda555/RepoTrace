@@ -1,6 +1,7 @@
 .vscode/**
 .vscode-test/**
 src/**
+scripts/**
 .gitignore
 tsconfig.json
 **/*.map
@@ -8,3 +9,5 @@ tsconfig.json
 !out/**/*.js
 node_modules/**
 *.vsix
+python/**/__pycache__/**
+python/**/*.pyc

@@ -1,0 +1,29 @@
+# RepoTrace — single environment for all Python packages
+# Create:  py -3.11 -m venv .venv
+# Activate: .\.venv\Scripts\Activate.ps1
+# Install:  pip install -r requirements.txt
+
+# Core ML / NLP (skills, RAG, routing, issue understanding)
+torch>=2.1
+transformers>=4.40
+sentence-transformers>=3.0
+numpy>=1.20.0
+scikit-learn>=1.0.0
+
+# Data / SkillScope training path
+joblib
+pandas
+scipy
+emoji
+matplotlib
+plotly
+nbformat>=4.2.0
+
+# GitHub API (Historical Knowledge, Issue Routing)
+requests>=2.28
+
+# Code Intelligence
+flask>=2.2.0
+jinja2>=3.1.0
+rich>=12.0.0
+tree-sitter-language-pack>=0.9.0

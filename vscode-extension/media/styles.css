@@ -229,6 +229,7 @@ body {
 .history-title { font-weight: 700; }
 .history-meta { margin-top: 4px; }
 .panel-actions { margin: 12px 0; }
+#analyze-backend-card .panel-actions { margin-top: 8px; margin-bottom: 0; }
 .status {
   padding: 9px 10px;
   border: 1px solid var(--border);

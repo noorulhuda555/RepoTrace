@@ -2,7 +2,7 @@
   "name": "repotrace",
   "displayName": "RepoTrace",
   "description": "RepoTrace investigates GitHub issues, predicts skills, opens matching code, recommends collaborators, and tracks assignment decisions from a real VS Code sidebar.",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "publisher": "Repotrace",
   "icon": "media/icon.png",
   "repository": {
@@ -31,6 +31,7 @@
     "onCommand:repotrace.connectRepo",
     "onCommand:repotrace.refreshData",
     "onCommand:repotrace.signInGithub",
+    "onCommand:repotrace.setupLocalAnalyze",
     "onView:repotrace.panel"
   ],
   "main": "./out/extension.js",
@@ -56,6 +57,10 @@
       {
         "command": "repotrace.setGithubToken",
         "title": "RepoTrace: Set GitHub Token (advanced)"
+      },
+      {
+        "command": "repotrace.setupLocalAnalyze",
+        "title": "RepoTrace: Set up local Analyze"
       }
     ],
     "viewsContainers": {
@@ -88,7 +93,17 @@
         "repotrace.repoRoot": {
           "type": "string",
           "default": "",
-          "description": "Absolute path to the RepoTrace monorepo root (folder that contains AI_Orchestrator/). Required when the extension is installed from a .vsix."
+          "description": "Optional power-user override: absolute path to a RepoTrace monorepo root. Normal users should use cloud API or one-click local Analyze setup."
+        },
+        "repotrace.apiUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Cloud Analyze API base URL (e.g. https://your-host). When healthy, Analyze uses cloud first."
+        },
+        "repotrace.preferCloud": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefer cloud Analyze when repotrace.apiUrl is set and healthy."
         },
         "repotrace.githubRepo": {
           "type": "string",
@@ -129,7 +144,8 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "bundle-python": "node ./scripts/bundle-python.js",
+    "vscode:prepublish": "npm run bundle-python && npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "package": "vsce package"

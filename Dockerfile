@@ -26,9 +26,12 @@ COPY CodeIntelligence /app/CodeIntelligence
 COPY Historical_Knowledge /app/Historical_Knowledge
 COPY Issue_Routing /app/Issue_Routing
 COPY Skill_classification /app/Skill_classification
+COPY services/__init__.py /app/services/__init__.py
 COPY services/analyze_api /app/services/analyze_api
 
 ENV PYTHONPATH=/app
+WORKDIR /app
 
 EXPOSE 8080
-CMD ["sh", "-c", "uvicorn services.analyze_api.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+# Use module entrypoint so Railway custom start commands are less fragile
+CMD ["python", "-m", "services.analyze_api"]

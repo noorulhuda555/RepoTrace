@@ -2,60 +2,61 @@
 
 RepoTrace is a VS Code extension for investigating GitHub issues, opening matching code, recommending collaborators, and tracking assignment decisions from a dedicated sidebar.
 
-## What the extension does
+## Normal use (Marketplace)
 
-RepoTrace provides these sections in the sidebar:
-- `Active Issue`
-- `Predicted Skills`
-- `Code Intelligence`
-- `Recommended Developers`
-- `Historical Resolutions`
-- `Activity Feed`
+1. Install **RepoTrace** from the VS Code Marketplace (or a `.vsix`).
+2. Open a GitHub-linked workspace folder.
+3. Open the **RepoTrace** sidebar.
+4. Click **Connect GitHub**.
+5. Select an issue and use Assign / Slack as needed.
+6. For **Analyze & Refine**:
+   - If `repotrace.apiUrl` points to a healthy cloud API, Analyze uses cloud automatically.
+   - Otherwise click **Set up local Analyze** once (creates a managed Python runtime), then Analyze.
 
-It can:
-- load open issues from the detected GitHub repo
-- load assignable collaborators/assignees (with fallbacks when needed)
-- run the Python `AI_Orchestrator`
-- open matching workspace files and highlight the target lines
-- persist active issue, assignee, activity feed, and last analysis in workspace storage
-- log assignment/unassignment and analysis events to the RepoTrace output channel and terminal
+You do **not** need to clone the RepoTrace monorepo or set `pythonPath` / `repoRoot` for normal use.
 
-## Build and install
+## Analyze engines
 
-```powershell
-cd vscode-extension
-npm install
-npm run compile
-npm run package
-code --install-extension .\repotrace-0.4.1.vsix --force
+| Mode | When |
+|---|---|
+| Cloud | `repotrace.apiUrl` is set and `/health` succeeds |
+| Local ready | One-click setup completed, or power-user monorepo override |
+| Setup required | No cloud and local runtime not installed yet |
+
+Cloud API docs: [`../services/analyze_api/README.md`](../services/analyze_api/README.md)
+
+## Optional settings
+
+```json
+"repotrace.apiUrl": "https://your-analyze-host",
+"repotrace.preferCloud": true,
+"repotrace.slackWebhookUrl": "https://hooks.slack.com/services/XXX/YYY/ZZZ",
+"repotrace.slackNotifyOnAnalyze": true,
+"repotrace.githubRepo": "owner/repo"
 ```
 
-## Required settings
+Power-user overrides (optional):
 
 ```json
 "repotrace.pythonPath": "C:\\Users\\you\\Documents\\RepoTrace\\.venv\\Scripts\\python.exe",
 "repotrace.repoRoot": "C:\\Users\\you\\Documents\\RepoTrace"
 ```
 
-Optional:
+RepoTrace also reads `GITHUB_TOKEN` and `SLACK_WEBHOOK_URL` from `RepoTrace/.env` when present.
 
-```json
-"repotrace.githubRepo": "owner/repo"
+## Build and package
+
+```powershell
+cd vscode-extension
+npm install
+npm run package
+code --install-extension .\repotrace-0.5.0.vsix --force
 ```
 
-RepoTrace also reads `GITHUB_TOKEN` from `RepoTrace/.env`.
-
-## Use it
-
-1. Open the target repository as the VS Code workspace.
-2. Open the **RepoTrace** sidebar.
-3. Select an issue from **All issues**.
-4. Click **Analyze & Refine**.
-5. Click a code hit to open and highlight the matching lines.
-6. Click **Assign** to assign one collaborator, or **✓ Assigned (Undo)** to revert.
-7. Click a historical resolution to open a readable fix summary and diff.
+`npm run package` bundles Python analysis modules into `python/` for one-click local setup.
 
 ## Notes
 
-- The extension uses live GitHub data and module output only; no seeded sidebar answers are shipped.
-- `vsce` still warns if there is no `LICENSE` file; local testing still works, but you should add one before publishing.
+- Issues, collaborators, assign/unassign, and Slack work with GitHub only.
+- Local Analyze first setup downloads ML dependencies and can take several minutes.
+- Code-file matching is strongest when Analyze runs locally against the opened workspace.

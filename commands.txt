@@ -1,0 +1,67 @@
+# RepoTrace — all commands (run from repo root)
+#
+#   py -3.11 -m venv .venv
+#   .\.venv\Scripts\Activate.ps1
+#   pip install -r requirements.txt
+#   $env:PYTHONPATH = (Get-Location).Path
+#   $env:GITHUB_TOKEN = "github_pat_..."
+
+# ---------------------------------------------------------------------------
+# AI Orchestrator (full pipeline)
+# ---------------------------------------------------------------------------
+python -m AI_Orchestrator triage --title "Scrollbar in TreePanel" --body "Tree panel needs a scrollbar when the BST is large" --workspace "C:\path\to\BST-Visualization" --repo urvesh254/BST-Visualization --auto-index-history --auto-train-routing
+python -m AI_Orchestrator triage --title "NullPointerException in TokenManager" --body "refreshToken throws on expiry" --workspace "C:\path\to\local\repo"
+
+# ---------------------------------------------------------------------------
+# Skill classification (zero-shot, any language)
+# ---------------------------------------------------------------------------
+python Skill_classification/classifier.py --title "goroutine leak in HTTP client" --body "channels never close under load" --no-rerank --embed-model sentence-transformers/all-MiniLM-L6-v2
+python Skill_classification/classifier.py --title "NullPointerException in TokenManager" --body "refreshToken throws on expiry"
+python Skill_classification/main.py data/skillscope_data.db --save-model --output results_nonleaky.json
+
+# ---------------------------------------------------------------------------
+# AI Issue Understanding
+# ---------------------------------------------------------------------------
+python -m AI_issue_understanding inspect --db AI_issue_understanding/skillscope_data.db
+python -m AI_issue_understanding evaluate --db AI_issue_understanding/skillscope_data.db --limit 200 --no-rerank
+python -m AI_issue_understanding analyze --db AI_issue_understanding/skillscope_data.db --title "app logs me out randomly" --body "kicked to login every few minutes"
+
+# ---------------------------------------------------------------------------
+# Code Intelligence
+# ---------------------------------------------------------------------------
+python CodeIntelligence/run_analysis.py --repository "C:\path\to\repo" --title "Login crash on timeout" --body "TokenExpiredException" --skills Authentication Concurrency --top-k 10
+
+# ---------------------------------------------------------------------------
+# Historical Knowledge / RAG
+# ---------------------------------------------------------------------------
+python -m Historical_Knowledge index --repo owner/name --max-items 200
+python -m Historical_Knowledge query --repo owner/name --title "..." --body "..." --top-k 5
+python -m Historical_Knowledge query --repo owner/name --title "..." --with-diff --top-k 3
+python -m Historical_Knowledge show --repo owner/name --id PR:345
+
+# ---------------------------------------------------------------------------
+# Issue Routing (LinUCB)
+# ---------------------------------------------------------------------------
+python -m Issue_Routing train --repo owner/name --max-prs 80 --max-commits 120 --embed-model sentence-transformers/all-MiniLM-L6-v2
+python -m Issue_Routing recommend --repo owner/name --title "..." --body "..." --top-k 5
+python -m Issue_Routing feedback --repo owner/name --issue-key "local:1" --login alice --action accept
+python -m Issue_Routing sync-outcomes --repo owner/name --since 2024-01-01
+python -m Issue_Routing status --repo owner/name
+
+# ---------------------------------------------------------------------------
+# AI Recommendation & Explanation
+# ---------------------------------------------------------------------------
+python -m AI_Recommendation compose --title "Login crash on timeout" --body "TokenExpiredException escapes the refresh loop" --skills AI_Recommendation/fixtures/skills.json --code AI_Recommendation/fixtures/code.json --history AI_Recommendation/fixtures/history.json --routing AI_Recommendation/fixtures/routing.json
+python -m AI_Recommendation compose --bundle AI_Recommendation/fixtures/bundle.json
+
+# ---------------------------------------------------------------------------
+# VS Code extension (local .vsix — not Marketplace)
+# ---------------------------------------------------------------------------
+# cd vscode-extension
+# npm install
+# npm run compile
+# npm run package
+# code --install-extension .\repotrace-0.2.0.vsix
+# Settings: repotrace.pythonPath = <RepoTrace>\.venv\Scripts\python.exe
+#           repotrace.repoRoot   = <RepoTrace>
+# Side panel: Sign in with GitHub → paste issue → Skills / Code Intel / History / Routing / Explain
