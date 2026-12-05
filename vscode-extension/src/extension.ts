@@ -584,13 +584,23 @@ export function activate(context: vscode.ExtensionContext): void {
 
   async function notifySlack(text: string): Promise<void> {
     try {
+      if (!slack.getWebhookUrl()) {
+        output.appendLine(
+          '[RepoTrace] Slack skipped: repotrace.slackWebhookUrl is empty. Set it under User Settings.',
+        )
+        return
+      }
       const sent = await slack.notify(text)
       if (sent) {
         output.appendLine('[RepoTrace] Slack notification sent')
+        provider.postStatus('Slack notification sent.')
+        void vscode.window.showInformationMessage('RepoTrace: Slack notification sent.')
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       output.appendLine(`[RepoTrace] Slack notification failed: ${message}`)
+      provider.postError(`Slack notification failed: ${message}`)
+      void vscode.window.showErrorMessage(`RepoTrace Slack failed: ${message}`)
     }
   }
 }

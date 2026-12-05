@@ -50,7 +50,7 @@ RepoTrace also reads `GITHUB_TOKEN` and `SLACK_WEBHOOK_URL` from `RepoTrace/.env
 cd vscode-extension
 npm install
 npm run package
-code --install-extension .\repotrace-0.5.3.vsix --force
+code --install-extension .\repotrace-0.5.5.vsix --force
 ```
 
 `npm run package` bundles Python analysis modules into `python/` for one-click local setup.
