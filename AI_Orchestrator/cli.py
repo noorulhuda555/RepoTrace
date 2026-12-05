@@ -42,6 +42,11 @@ def main(argv=None) -> int:
         default="ndjson",
         help="Emit step progress as NDJSON on stderr (extension-friendly)",
     )
+    pt.add_argument(
+        "--only",
+        default="",
+        help="Comma-separated steps to run: understand,skills,code,history,routing,explain",
+    )
     pt.add_argument("-v", "--verbose", action="store_true")
     pt.add_argument("--out", default=None, help="Write final JSON to this file")
 
@@ -73,7 +78,13 @@ def main(argv=None) -> int:
         top_k_history=args.top_k_history,
         top_k_routing=args.top_k_routing,
     )
-    result = orch.run(title=args.title, body=args.body or "", on_progress=on_progress)
+    only = [s.strip() for s in (args.only or "").split(",") if s.strip()] or None
+    result = orch.run(
+        title=args.title,
+        body=args.body or "",
+        on_progress=on_progress,
+        only_steps=only,
+    )
     payload = result.to_dict()
     text = json.dumps(payload, indent=2)
     if args.out:

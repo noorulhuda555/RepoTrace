@@ -78,7 +78,17 @@ class RepoTraceOrchestrator:
         title: str,
         body: str = "",
         on_progress: ProgressCb = None,
+        only_steps: Optional[List[str]] = None,
     ) -> TriageResult:
+        wanted = set(only_steps) if only_steps else {s[0] for s in self.STEPS}
+        # Dependencies: explain needs prior payloads when available; skills before code helps.
+        if "explain" in wanted:
+            wanted.update({"understand", "skills", "code", "history", "routing", "explain"})
+        if "code" in wanted:
+            wanted.add("skills")
+        if "routing" in wanted or "history" in wanted:
+            wanted.add("understand")
+
         result = TriageResult(
             title=title,
             body=body,
@@ -96,76 +106,99 @@ class RepoTraceOrchestrator:
                 s.ms = int((time.time() - started) * 1000)
             self._emit(on_progress, s)
 
+        def enabled(sid: str) -> bool:
+            return sid in wanted
+
         # 1. Understand (lightweight local heuristic — no separate model required)
         t0 = time.time()
-        mark("understand", "running", "Parsing issue text")
-        try:
-            result.understanding = self._step_understand(title, body)
-            mark("understand", "ok", "Issue text normalized", t0)
-        except Exception as exc:  # noqa: BLE001
-            result.errors.append(f"understand: {exc}")
-            mark("understand", "error", str(exc), t0)
+        if not enabled("understand"):
+            mark("understand", "skipped", "Not requested")
+        else:
+            mark("understand", "running", "Parsing issue text")
+            try:
+                result.understanding = self._step_understand(title, body)
+                mark("understand", "ok", "Issue text normalized", t0)
+            except Exception as exc:  # noqa: BLE001
+                result.errors.append(f"understand: {exc}")
+                mark("understand", "error", str(exc), t0)
 
         # 2. Skills
         t0 = time.time()
-        mark("skills", "running", "Zero-shot skill classification")
-        try:
-            result.skills = self._step_skills(title, body)
-            n = len(result.skills.get("skills") or [])
-            mark("skills", "ok", f"{n} skills predicted", t0)
-        except Exception as exc:  # noqa: BLE001
-            result.errors.append(f"skills: {exc}")
-            mark("skills", "error", str(exc), t0)
+        if not enabled("skills"):
+            mark("skills", "skipped", "Not requested")
+        else:
+            mark("skills", "running", "Zero-shot skill classification")
+            try:
+                result.skills = self._step_skills(title, body)
+                n = len(result.skills.get("skills") or [])
+                mark("skills", "ok", f"{n} skills predicted", t0)
+            except Exception as exc:  # noqa: BLE001
+                result.errors.append(f"skills: {exc}")
+                mark("skills", "error", str(exc), t0)
 
         # 3. Code
         t0 = time.time()
-        mark("code", "running", f"Indexing workspace {self.workspace}")
-        try:
-            skill_names = [s.get("name") for s in (result.skills.get("skills") or []) if s.get("name")]
-            result.code = self._step_code(title, body, skill_names)
-            n = len(result.code.get("results") or [])
-            mark("code", "ok", f"{n} locations ranked", t0)
-        except Exception as exc:  # noqa: BLE001
-            result.errors.append(f"code: {exc}")
-            mark("code", "error", str(exc), t0)
+        if not enabled("code"):
+            mark("code", "skipped", "Not requested")
+        else:
+            mark("code", "running", f"Indexing workspace {self.workspace}")
+            try:
+                skill_names = [
+                    s.get("name") for s in (result.skills.get("skills") or []) if s.get("name")
+                ]
+                result.code = self._step_code(title, body, skill_names)
+                n = len(result.code.get("results") or [])
+                mark("code", "ok", f"{n} locations ranked", t0)
+            except Exception as exc:  # noqa: BLE001
+                result.errors.append(f"code: {exc}")
+                mark("code", "error", str(exc), t0)
 
         # 4. History (RAG)
         t0 = time.time()
-        mark("history", "running", "Historical Knowledge / RAG")
-        try:
-            if not self.repo:
-                mark("history", "skipped", "No --repo provided (owner/name)", t0)
-            else:
-                result.history = self._step_history(title, body)
-                n = len(result.history.get("results") or [])
-                mark("history", "ok", f"{n} similar items", t0)
-        except Exception as exc:  # noqa: BLE001
-            result.errors.append(f"history: {exc}")
-            mark("history", "error", str(exc), t0)
+        if not enabled("history"):
+            mark("history", "skipped", "Not requested")
+        else:
+            mark("history", "running", "Historical Knowledge / RAG")
+            try:
+                if not self.repo:
+                    mark("history", "skipped", "No --repo provided (owner/name)", t0)
+                else:
+                    result.history = self._step_history(title, body)
+                    n = len(result.history.get("results") or [])
+                    mark("history", "ok", f"{n} similar items", t0)
+            except Exception as exc:  # noqa: BLE001
+                result.errors.append(f"history: {exc}")
+                mark("history", "error", str(exc), t0)
 
         # 5. Routing
         t0 = time.time()
-        mark("routing", "running", "Issue routing (LinUCB)")
-        try:
-            if not self.repo:
-                mark("routing", "skipped", "No --repo provided (owner/name)", t0)
-            else:
-                result.routing = self._step_routing(title, body)
-                n = len(result.routing.get("developers") or [])
-                mark("routing", "ok", f"{n} developers ranked", t0)
-        except Exception as exc:  # noqa: BLE001
-            result.errors.append(f"routing: {exc}")
-            mark("routing", "error", str(exc), t0)
+        if not enabled("routing"):
+            mark("routing", "skipped", "Not requested")
+        else:
+            mark("routing", "running", "Issue routing (LinUCB)")
+            try:
+                if not self.repo:
+                    mark("routing", "skipped", "No --repo provided (owner/name)", t0)
+                else:
+                    result.routing = self._step_routing(title, body)
+                    n = len(result.routing.get("developers") or [])
+                    mark("routing", "ok", f"{n} developers ranked", t0)
+            except Exception as exc:  # noqa: BLE001
+                result.errors.append(f"routing: {exc}")
+                mark("routing", "error", str(exc), t0)
 
         # 6. Explain
         t0 = time.time()
-        mark("explain", "running", "Composing final recommendation")
-        try:
-            result.recommendation = self._step_explain(title, body, result)
-            mark("explain", "ok", "Recommendation ready", t0)
-        except Exception as exc:  # noqa: BLE001
-            result.errors.append(f"explain: {exc}")
-            mark("explain", "error", str(exc), t0)
+        if not enabled("explain"):
+            mark("explain", "skipped", "Not requested")
+        else:
+            mark("explain", "running", "Composing final recommendation")
+            try:
+                result.recommendation = self._step_explain(title, body, result)
+                mark("explain", "ok", "Recommendation ready", t0)
+            except Exception as exc:  # noqa: BLE001
+                result.errors.append(f"explain: {exc}")
+                mark("explain", "error", str(exc), t0)
 
         return result
 
